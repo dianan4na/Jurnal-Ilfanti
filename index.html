@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jurnal-Ilfanti_Verdiana-SkipperWebs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17212f;
+      --muted: #7c8795;
+      --line: #e8edf2;
+      --blue: #315ee7;
+      --blue-dark: #244ed0;
+      --canvas: #f5f7fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    .page {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: #243a66;
+      font-family: "Manrope", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .profile-name {
+      margin: 0;
+      font-family: "Manrope", sans-serif;
+      font-size: 20px;
+      letter-spacing: -.3px;
+    }
+
+    .profile-subtitle {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .primary-button {
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--blue);
+      box-shadow: 0 8px 18px rgba(49, 94, 231, .16);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .primary-button:hover { background: var(--blue-dark); }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .photo-card {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #e8edf2;
+      box-shadow: 0 5px 18px rgba(23, 33, 47, .04);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+
+    .photo-delete {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(23, 33, 47, .72);
+      cursor: pointer;
+      opacity: 0;
+      transition: .2s ease;
+    }
+
+    .photo-card:hover .photo-delete { opacity: 1; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed #ccd4df;
+      border-radius: 16px;
+      background: #fff;
+      text-align: center;
+    }
+
+    .empty-content { color: var(--muted); }
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      color: var(--blue);
+      background: #edf2ff;
+    }
+
+    .empty-content strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink);
+      font-family: "Manrope", sans-serif;
+      font-size: 16px;
+    }
+
+    .empty-content span { font-size: 12px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(23, 33, 47, .38);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(520px, 100%);
+      overflow: hidden;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(23, 33, 47, .22);
+    }
+
+    .modal-header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-family: "Manrope", sans-serif;
+      font-size: 16px;
+    }
+
+    .close-button {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      color: #8791a0;
+      background: none;
+      cursor: pointer;
+      font-size: 24px;
+    }
+
+    .modal-body { padding: 20px 22px; }
+
+    .upload-box {
+      position: relative;
+      min-height: 250px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1.5px dashed #cbd4df;
+      border-radius: 12px;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+
+    .upload-box.dragover {
+      border-color: var(--blue);
+      background: #eef3ff;
+    }
+
+    .upload-box input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-placeholder {
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .upload-placeholder strong {
+      display: block;
+      margin-top: 9px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .preview {
+      width: 100%;
+      height: 250px;
+      display: none;
+      object-fit: cover;
+    }
+
+    .preview.visible { display: block; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      padding: 14px 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .secondary-button {
+      height: 44px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: #667287;
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 30;
+      padding: 13px 16px;
+      border-radius: 10px;
+      color: #fff;
+      background: #1d2a3d;
+      box-shadow: 0 12px 30px rgba(23, 33, 47, .18);
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 24px 24px;
+      background: rgba(12, 18, 28, .9);
+    }
+
+    .viewer.open { display: flex; }
+
+    .viewer img {
+      max-width: min(100%, 1200px);
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 16px 60px rgba(0, 0, 0, .35);
+    }
+
+    .viewer-close {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(255, 255, 255, .12);
+      cursor: pointer;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 1180px); padding-top: 18px; }
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .profile-name { font-size: 17px; }
+      .primary-button { width: 44px; padding: 0; }
+      .primary-button span { display: none; }
+      .photo-delete { opacity: 1; }
+    }
+
+    @media (max-width: 420px) {
+      .gallery { grid-template-columns: 1fr; }
+      .upload-box { min-height: 220px; }
+      .preview { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="profile">
+        <div class="avatar">IV</div>
+        <div>
+          <h1 class="profile-name">Ilfanti Verdiana</h1>
+          <p class="profile-subtitle">Jurnal Kegiatan PKL</p>
+        </div>
+      </div>
+      <button class="primary-button" id="openJournal" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Tambah Jurnal</span>
+      </button>
+    </header>
+
+    <section class="gallery" id="gallery" aria-label="Foto jurnal PKL">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-content">
+          <div class="empty-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <circle cx="8.5" cy="9" r="1.5"/>
+              <path d="m5 17 4.5-4.5 3.5 3 2.5-2.5 3.5 4"/>
+            </svg>
+          </div>
+          <strong>Belum ada foto jurnal</strong>
+          <span>Klik "Tambah Jurnal" untuk mengunggah foto</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tambah Foto Jurnal</h2>
+        <button class="close-button" id="closeModal" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="upload-box" id="uploadBox">
+          <input id="photoInput" type="file" accept="image/*">
+          <img class="preview" id="preview" alt="Pratinjau foto jurnal">
+          <div class="upload-placeholder" id="uploadPlaceholder">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <circle cx="8.5" cy="9" r="1.5"/>
+              <path d="m5 17 4.5-4.5 3.5 3 2.5-2.5 3.5 4"/>
+            </svg>
+            <strong>Pilih atau jatuhkan foto</strong>
+            JPG, PNG, atau format gambar lainnya
+          </div>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="secondary-button" id="cancelModal">Batal</button>
+        <button type="button" class="primary-button" id="savePhoto" disabled>Simpan Foto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Foto jurnal ukuran penuh">
+    <button class="viewer-close" id="closeViewer" type="button" aria-label="Tutup foto">&times;</button>
+    <img id="viewerImage" alt="Foto jurnal ukuran penuh">
+  </div>
+
+  <div class="toast" id="toast">Foto jurnal berhasil ditambahkan</div>
+
+  <script>
+    const modal = document.getElementById("modal");
+    const openJournal = document.getElementById("openJournal");
+    const closeModal = document.getElementById("closeModal");
+    const cancelModal = document.getElementById("cancelModal");
+    const photoInput = document.getElementById("photoInput");
+    const preview = document.getElementById("preview");
+    const uploadPlaceholder = document.getElementById("uploadPlaceholder");
+    const savePhoto = document.getElementById("savePhoto");
+    const gallery = document.getElementById("gallery");
+    const toast = document.getElementById("toast");
+    const viewer = document.getElementById("viewer");
+    const viewerImage = document.getElementById("viewerImage");
+    const closeViewer = document.getElementById("closeViewer");
+    let selectedPhotoUrl = "";
+
+    function showModal() {
+      modal.classList.add("open");
+    }
+
+    function resetModal() {
+      photoInput.value = "";
+      preview.removeAttribute("src");
+      preview.classList.remove("visible");
+      uploadPlaceholder.style.display = "";
+      savePhoto.disabled = true;
+      selectedPhotoUrl = "";
+    }
+
+    function hideModal() {
+      modal.classList.remove("open");
+      resetModal();
+    }
+
+    openJournal.addEventListener("click", showModal);
+    closeModal.addEventListener("click", hideModal);
+    cancelModal.addEventListener("click", hideModal);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) hideModal();
+    });
+
+    function showViewer(image) {
+      viewerImage.src = image.src;
+      viewer.classList.add("open");
+      closeViewer.focus();
+    }
+
+    function hideViewer() {
+      viewer.classList.remove("open");
+      viewerImage.removeAttribute("src");
+    }
+
+    gallery.addEventListener("click", (event) => {
+      const image = event.target.closest(".photo-card img");
+      if (image) showViewer(image);
+    });
+
+    gallery.addEventListener("keydown", (event) => {
+      if ((event.key === "Enter" || event.key === " ") && event.target.matches(".photo-card img")) {
+        event.preventDefault();
+        showViewer(event.target);
+      }
+    });
+
+    closeViewer.addEventListener("click", hideViewer);
+    viewer.addEventListener("click", (event) => {
+      if (event.target === viewer) hideViewer();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        hideViewer();
+        hideModal();
+      }
+    });
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files[0];
+      if (!file || !file.type.startsWith("image/")) return;
+
+      selectedPhotoUrl = URL.createObjectURL(file);
+      preview.src = selectedPhotoUrl;
+      preview.classList.add("visible");
+      uploadPlaceholder.style.display = "none";
+      savePhoto.disabled = false;
+    });
+
+    savePhoto.addEventListener("click", () => {
+      if (!selectedPhotoUrl) return;
+
+      const emptyState = document.getElementById("emptyState");
+      if (emptyState) emptyState.remove();
+
+      const card = document.createElement("article");
+      card.className = "photo-card";
+
+      const image = document.createElement("img");
+      image.src = selectedPhotoUrl;
+      image.alt = "Foto jurnal PKL";
+      image.tabIndex = 0;
+      image.setAttribute("role", "button");
+      image.setAttribute("aria-label", "Lihat foto jurnal ukuran penuh");
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "photo-delete";
+      deleteButton.type = "button";
+      deleteButton.setAttribute("aria-label", "Hapus foto");
+      deleteButton.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 10v7M14 10v7"/>
+        </svg>`;
+
+      deleteButton.addEventListener("click", () => {
+        URL.revokeObjectURL(image.src);
+        card.remove();
+        if (!gallery.querySelector(".photo-card")) {
+          gallery.innerHTML = `
+            <div class="empty-state" id="emptyState">
+              <div class="empty-content">
+                <div class="empty-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <circle cx="8.5" cy="9" r="1.5"/>
+                    <path d="m5 17 4.5-4.5 3.5 3 2.5-2.5 3.5 4"/>
+                  </svg>
+                </div>
+                <strong>Belum ada foto jurnal</strong>
+                <span>Klik "Tambah Jurnal" untuk mengunggah foto</span>
+              </div>
+            </div>`;
+        }
+      });
+
+      card.append(image, deleteButton);
+      gallery.prepend(card);
+      hideModal();
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    });
+  </script>
+</body>
+</html>
